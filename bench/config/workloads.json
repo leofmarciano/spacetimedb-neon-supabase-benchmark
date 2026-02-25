@@ -1,0 +1,160 @@
+{
+  "W1": {
+    "name": "W1_oltp_cart",
+    "description": "OLTP shopping cart with hot keys - short transactions, real contention",
+    "mix": {
+      "getItem": 40,
+      "listInventory": 30,
+      "addToCart": 20,
+      "checkout": 10
+    },
+    "distribution": {
+      "type": "zipf",
+      "skew": 1.07
+    },
+    "concurrency": {
+      "connections": 20,
+      "target_ops_per_sec": 1000
+    },
+    "duration": {
+      "warmup_sec": 30,
+      "ramp_up_sec": 120,
+      "steady_state_sec": 600,
+      "ramp_down_sec": 60,
+      "cooldown_sec": 30
+    },
+    "slo": {
+      "p95_ms": 50,
+      "p99_ms": 200,
+      "error_rate_pct": 0.1,
+      "timeout_ms": 5000
+    },
+    "payload": {
+      "item_count_per_scale": {
+        "100k": 100000,
+        "1M": 1000000,
+        "10M": 10000000
+      },
+      "user_ratio": 0.1,
+      "page_size": 20
+    },
+    "ramp_pattern": "linear"
+  },
+  "W2": {
+    "name": "W2_feed",
+    "description": "Feed and counters - paginated reads + event writes + concurrent counters",
+    "mix": {
+      "fetchFeedPage": 50,
+      "publishPost": 30,
+      "likePost": 15,
+      "unlikePost": 5
+    },
+    "distribution": {
+      "type": "zipf",
+      "skew": 1.2
+    },
+    "concurrency": {
+      "connections": 20,
+      "target_ops_per_sec": 800
+    },
+    "duration": {
+      "warmup_sec": 30,
+      "ramp_up_sec": 120,
+      "steady_state_sec": 600,
+      "ramp_down_sec": 60,
+      "cooldown_sec": 30
+    },
+    "slo": {
+      "p95_ms": 100,
+      "p99_ms": 500,
+      "error_rate_pct": 0.1,
+      "timeout_ms": 5000
+    },
+    "payload": {
+      "item_count_per_scale": {
+        "100k": 100000,
+        "1M": 1000000,
+        "10M": 10000000
+      },
+      "user_ratio": 0.05,
+      "page_size": 20
+    },
+    "ramp_pattern": "linear"
+  },
+  "W3": {
+    "name": "W3_realtime_state",
+    "description": "Realtime state with WebSocket rooms - fan-out and state sync",
+    "mix": {
+      "joinRoom": 5,
+      "leaveRoom": 5,
+      "updateState": 60,
+      "readState": 30
+    },
+    "distribution": {
+      "type": "uniform"
+    },
+    "concurrency": {
+      "connections": 200,
+      "target_ops_per_sec": 500
+    },
+    "duration": {
+      "warmup_sec": 30,
+      "ramp_up_sec": 60,
+      "steady_state_sec": 300,
+      "ramp_down_sec": 30,
+      "cooldown_sec": 30
+    },
+    "slo": {
+      "p95_ms": 100,
+      "p99_ms": 300,
+      "error_rate_pct": 0.5,
+      "timeout_ms": 3000
+    },
+    "payload": {
+      "room_sizes": [50, 200, 1000],
+      "tick_rate_hz": 10,
+      "state_payload_bytes": 256
+    },
+    "ramp_pattern": "step"
+  },
+  "W4": {
+    "name": "W4_coldstart_burst",
+    "description": "Cold start and burst - capture warmup penalties and scaling behavior",
+    "mix": {
+      "getItem": 60,
+      "listInventory": 30,
+      "addToCart": 10
+    },
+    "distribution": {
+      "type": "uniform"
+    },
+    "concurrency": {
+      "connections": 50,
+      "target_ops_per_sec": 2000
+    },
+    "duration": {
+      "warmup_sec": 0,
+      "ramp_up_sec": 0,
+      "steady_state_sec": 120,
+      "ramp_down_sec": 0,
+      "cooldown_sec": 60,
+      "idle_sec": 600,
+      "burst_ramp_sec": 5,
+      "burst_steady_sec": 120
+    },
+    "slo": {
+      "p95_ms": 200,
+      "p99_ms": 1000,
+      "error_rate_pct": 1.0,
+      "timeout_ms": 10000
+    },
+    "payload": {
+      "item_count_per_scale": {
+        "100k": 100000,
+        "1M": 1000000,
+        "10M": 10000000
+      }
+    },
+    "ramp_pattern": "step"
+  }
+}

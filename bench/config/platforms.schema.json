@@ -1,0 +1,68 @@
+{
+  "title": "PlatformConfiguration",
+  "type": "object",
+  "additionalProperties": {
+    "type": "object",
+    "required": ["provider", "region", "plan_name", "declared_limits", "connection"],
+    "properties": {
+      "provider": {
+        "type": "string",
+        "enum": ["neon", "supabase", "spacetimedb"]
+      },
+      "region": {
+        "type": "string",
+        "description": "Cloud region, e.g. us-east-1"
+      },
+      "plan_name": {
+        "type": "string",
+        "description": "Name of the contracted plan"
+      },
+      "monthly_cost_usd": {
+        "type": "number",
+        "description": "Monthly cost in USD for cost estimation"
+      },
+      "declared_limits": {
+        "type": "object",
+        "properties": {
+          "max_connections": { "type": "integer" },
+          "storage_gb": { "type": "number" },
+          "compute_class": { "type": "string" },
+          "vcpu": { "type": "number" },
+          "ram_gb": { "type": "number" }
+        },
+        "additionalProperties": true
+      },
+      "connection": {
+        "type": "object",
+        "properties": {
+          "pooled_env_var": {
+            "type": "string",
+            "description": "Name of the env var holding the pooled connection string"
+          },
+          "direct_env_var": {
+            "type": "string",
+            "description": "Name of the env var holding the direct connection string"
+          },
+          "uri_env_var": {
+            "type": "string",
+            "description": "Name of the env var for SpacetimeDB URI"
+          },
+          "module_name_env_var": {
+            "type": "string",
+            "description": "Name of the env var for SpacetimeDB module name"
+          }
+        },
+        "additionalProperties": true
+      },
+      "supported_tracks": {
+        "type": "array",
+        "items": { "type": "string", "enum": ["db_only", "integrated"] }
+      },
+      "notes": {
+        "type": "string",
+        "description": "Observations about the platform setup"
+      }
+    },
+    "additionalProperties": true
+  }
+}

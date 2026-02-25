@@ -1,0 +1,72 @@
+{
+  "title": "WorkloadConfiguration",
+  "type": "object",
+  "additionalProperties": {
+    "type": "object",
+    "required": ["name", "description", "mix", "concurrency", "duration", "slo"],
+    "properties": {
+      "name": { "type": "string" },
+      "description": { "type": "string" },
+      "mix": {
+        "type": "object",
+        "description": "Operation name -> weight (0-100, must sum to 100)",
+        "additionalProperties": { "type": "number", "minimum": 0, "maximum": 100 }
+      },
+      "distribution": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string", "enum": ["zipf", "uniform", "normal"] },
+          "skew": { "type": "number" }
+        }
+      },
+      "concurrency": {
+        "type": "object",
+        "properties": {
+          "connections": { "type": "integer", "minimum": 1 },
+          "target_ops_per_sec": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["connections", "target_ops_per_sec"]
+      },
+      "duration": {
+        "type": "object",
+        "properties": {
+          "warmup_sec": { "type": "integer", "minimum": 0 },
+          "ramp_up_sec": { "type": "integer", "minimum": 0 },
+          "steady_state_sec": { "type": "integer", "minimum": 1 },
+          "ramp_down_sec": { "type": "integer", "minimum": 0 },
+          "cooldown_sec": { "type": "integer", "minimum": 0 }
+        },
+        "required": ["warmup_sec", "ramp_up_sec", "steady_state_sec", "ramp_down_sec", "cooldown_sec"]
+      },
+      "slo": {
+        "type": "object",
+        "properties": {
+          "p95_ms": { "type": "number", "description": "Target p95 latency in ms" },
+          "p99_ms": { "type": "number", "description": "Target p99 latency in ms" },
+          "error_rate_pct": { "type": "number", "description": "Max acceptable error rate %" },
+          "timeout_ms": { "type": "integer", "description": "Operation timeout in ms" }
+        },
+        "required": ["p95_ms", "error_rate_pct", "timeout_ms"]
+      },
+      "payload": {
+        "type": "object",
+        "properties": {
+          "item_count_per_scale": {
+            "type": "object",
+            "properties": {
+              "100k": { "type": "integer" },
+              "1M": { "type": "integer" },
+              "10M": { "type": "integer" }
+            }
+          }
+        }
+      },
+      "ramp_pattern": {
+        "type": "string",
+        "enum": ["linear", "step", "exponential"],
+        "default": "linear"
+      }
+    },
+    "additionalProperties": true
+  }
+}

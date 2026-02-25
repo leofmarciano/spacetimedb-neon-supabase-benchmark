@@ -1,0 +1,27 @@
+{
+  "name": "@benchmark/bench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "ajv": "^8.17.0",
+    "commander": "^12.1.0",
+    "dotenv": "^16.4.0",
+    "hdr-histogram-js": "^3.0.0",
+    "nanoid": "^5.0.0",
+    "pg": "^8.13.0",
+    "pg-copy-streams": "^6.0.0",
+    "pino": "^9.5.0",
+    "pino-pretty": "^11.3.0",
+    "seedrandom": "^3.0.5"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.0",
+    "@types/pg-copy-streams": "^1.2.0",
+    "@types/seedrandom": "^3.0.8",
+    "typescript": "~5.6.0"
+  }
+}

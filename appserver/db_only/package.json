@@ -1,0 +1,22 @@
+{
+  "name": "@benchmark/appserver-db-only",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node --import tsx src/server.ts",
+    "dev": "node --import tsx --watch src/server.ts"
+  },
+  "dependencies": {
+    "fastify": "^5.2.0",
+    "@fastify/websocket": "^11.0.0",
+    "pg": "^8.13.0",
+    "pino": "^9.5.0",
+    "dotenv": "^16.4.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.0",
+    "typescript": "~5.6.0"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "neon": {
+    "provider": "neon",
+    "region": "us-east-2",
+    "plan_name": "Scale",
+    "monthly_cost_usd": 69,
+    "declared_limits": {
+      "max_connections": 500,
+      "storage_gb": 50,
+      "compute_class": "0.25-4 CU autoscaling",
+      "vcpu": 4,
+      "ram_gb": 16
+    },
+    "connection": {
+      "pooled_env_var": "NEON_CONNECTION_STRING",
+      "direct_env_var": "NEON_DIRECT_CONNECTION_STRING"
+    },
+    "supported_tracks": ["db_only"],
+    "notes": "PgBouncer transaction mode via -pooler suffix. Scale-to-zero after 5min idle."
+  },
+  "supabase": {
+    "provider": "supabase",
+    "region": "us-east-1",
+    "plan_name": "Pro",
+    "monthly_cost_usd": 25,
+    "declared_limits": {
+      "max_connections": 200,
+      "storage_gb": 8,
+      "compute_class": "2-core shared",
+      "vcpu": 2,
+      "ram_gb": 1
+    },
+    "connection": {
+      "pooled_env_var": "SUPABASE_CONNECTION_STRING",
+      "direct_env_var": "SUPABASE_DIRECT_CONNECTION_STRING"
+    },
+    "supported_tracks": ["db_only"],
+    "notes": "Supavisor pooling on port 6543, direct on 5432. Always-on, no scale-to-zero."
+  },
+  "spacetimedb": {
+    "provider": "spacetimedb",
+    "region": "us-east-1",
+    "plan_name": "Maincloud Free",
+    "monthly_cost_usd": 0,
+    "declared_limits": {
+      "max_connections": 1000,
+      "storage_gb": 1,
+      "compute_class": "serverless"
+    },
+    "connection": {
+      "uri_env_var": "SPACETIMEDB_URI",
+      "module_name_env_var": "SPACETIMEDB_MODULE_NAME"
+    },
+    "supported_tracks": ["integrated"],
+    "notes": "WebSocket primary protocol. Modules compiled to WASM. Scale-to-zero when idle on Maincloud."
+  }
+}
