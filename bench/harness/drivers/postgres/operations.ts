@@ -35,12 +35,15 @@ export function operationToSQL(op: Operation): SQLQuery {
         values: [],
         queries: [
           {
+            text: `INSERT INTO carts (user_id, status)
+                   VALUES ($1, 'active')
+                   ON CONFLICT (user_id) WHERE status = 'active' DO NOTHING`,
+            values: [op.params.userId],
+          },
+          {
             text: `INSERT INTO cart_items (cart_id, item_id, quantity)
                    VALUES (
-                     (SELECT id FROM carts WHERE user_id = $1 AND status = 'active'
-                      UNION ALL
-                      SELECT id FROM (INSERT INTO carts (user_id, status) VALUES ($1, 'active') RETURNING id) t
-                      LIMIT 1),
+                     (SELECT id FROM carts WHERE user_id = $1 AND status = 'active' LIMIT 1),
                      $2, $3
                    )
                    ON CONFLICT (cart_id, item_id)

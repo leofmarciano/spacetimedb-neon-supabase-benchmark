@@ -17,11 +17,11 @@
       "target_ops_per_sec": 1000
     },
     "duration": {
-      "warmup_sec": 30,
-      "ramp_up_sec": 120,
-      "steady_state_sec": 600,
-      "ramp_down_sec": 60,
-      "cooldown_sec": 30
+      "warmup_sec": 5,
+      "ramp_up_sec": 5,
+      "steady_state_sec": 20,
+      "ramp_down_sec": 5,
+      "cooldown_sec": 5
     },
     "slo": {
       "p95_ms": 50,

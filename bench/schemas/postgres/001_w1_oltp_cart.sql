@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS carts (
 );
 
 CREATE INDEX IF NOT EXISTS idx_carts_user_status ON carts (user_id, status);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_carts_active_user ON carts (user_id) WHERE status = 'active';
 
 -- Cart items
 CREATE TABLE IF NOT EXISTS cart_items (

@@ -1,5 +1,5 @@
 // ============================================================================
-// Local worker — single-process load generator
+// Local worker — single-process load generator with concurrent operations
 // ============================================================================
 
 import seedrandom, { type PRNG } from 'seedrandom';
@@ -20,10 +20,8 @@ export interface LocalWorkerConfig {
 
 /**
  * Runs the benchmark load generation loop in the current process.
- * Generates operations from the workload, executes them via the driver,
- * and records results in the metrics collector.
- *
- * Respects the ramp pattern and rate limit defined by the workload config.
+ * Fires operations concurrently (up to `connections` in-flight at once)
+ * so that network latency doesn't bottleneck throughput.
  */
 export class LocalWorker {
   private config: LocalWorkerConfig;
@@ -48,43 +46,50 @@ export class LocalWorker {
 
   /**
    * Start the load generation loop. Runs until the configured duration
-   * elapses or stop() is called.
+   * elapses or stop() is called. Launches N concurrent "lanes" that each
+   * independently acquire rate tokens and fire operations.
    */
   async run(): Promise<void> {
     this.running = true;
     this.startTime = performance.now();
     const totalDurationMs = this.rampController.getTotalDurationSec() * 1000;
-    const rateUpdateIntervalMs = 100; // Update rate every 100ms
-    let lastRateUpdate = this.startTime;
+    const concurrency = this.config.workloadConfig.concurrency.connections;
 
     this.config.collector.start();
 
+    // Background task: update rate limiter every 100ms
+    const rateUpdater = setInterval(() => {
+      const elapsedSec = (performance.now() - this.startTime) / 1000;
+      const targetRate = this.rampController.getTargetRate(elapsedSec);
+      this.rateLimiter.setRate(targetRate);
+    }, 100);
+
+    // Launch N concurrent lanes
+    const lanes = Array.from({ length: concurrency }, (_, i) =>
+      this.runLane(i, totalDurationMs)
+    );
+
+    await Promise.all(lanes);
+
+    clearInterval(rateUpdater);
+    this.config.collector.stop();
+  }
+
+  /**
+   * A single concurrent lane — loops: acquire token → fire op → record result.
+   */
+  private async runLane(_laneId: number, totalDurationMs: number): Promise<void> {
     while (this.running) {
-      const now = performance.now();
-      const elapsedMs = now - this.startTime;
+      const elapsedMs = performance.now() - this.startTime;
+      if (elapsedMs >= totalDurationMs) break;
 
-      // Check if we've exceeded total duration
-      if (elapsedMs >= totalDurationMs) {
-        break;
-      }
-
-      // Periodically update the rate limiter based on ramp position
-      if (now - lastRateUpdate >= rateUpdateIntervalMs) {
-        const elapsedSec = elapsedMs / 1000;
-        const targetRate = this.rampController.getTargetRate(elapsedSec);
-        this.rateLimiter.setRate(targetRate);
-        lastRateUpdate = now;
-      }
-
-      // Wait for rate limiter
+      // Wait for rate limiter (shared across all lanes)
       await this.rateLimiter.acquire();
-
       if (!this.running) break;
 
       // Generate and execute operation
       const random = this.rng();
       const op = this.config.workload.generateOperation(random);
-
       const result = await this.config.driver.execute(op);
 
       // Only record metrics during the measured window
@@ -93,8 +98,6 @@ export class LocalWorker {
         this.config.collector.record(result);
       }
     }
-
-    this.config.collector.stop();
   }
 
   /** Stop the load generation loop gracefully. */
